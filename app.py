@@ -109,11 +109,11 @@ st.dataframe(
     playlist_stats,
     width="stretch",
     column_config={
-        "Songs": st.column_config.NumberColumn(format=",%d"),
-        "Albums": st.column_config.NumberColumn(format=",%d"),
-        "Artists": st.column_config.NumberColumn(format=",%d"),
-        "Genres": st.column_config.NumberColumn(format=",%d"),
-        "Total Plays": st.column_config.NumberColumn(format=",%.0f"),
+        "Songs": st.column_config.NumberColumn(format="%,d"),
+        "Albums": st.column_config.NumberColumn(format="%,d"),
+        "Artists": st.column_config.NumberColumn(format="%,d"),
+        "Genres": st.column_config.NumberColumn(format="%,d"),
+        "Total Plays": st.column_config.NumberColumn(format="%,.0f"),
         "Avg Plays / Song": st.column_config.NumberColumn(format="%.1f"),
     },
 )
@@ -164,7 +164,7 @@ st.dataframe(
     width="stretch",
     column_config={
         "Year": st.column_config.NumberColumn(format="%d"),
-        "Play Count": st.column_config.NumberColumn(format=",%.0f"),
+        "Play Count": st.column_config.NumberColumn(format="%,.0f"),
     },
 )
 
