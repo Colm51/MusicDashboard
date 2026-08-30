@@ -241,8 +241,13 @@ else:
 
 section_intro("A Few Notes")
 insight_columns = st.columns(3)
-zero_play_share = music["Play Count"].eq(0).mean() if total_songs else 0
-insight_columns[0].metric("Songs with zero plays", f"{zero_play_share:.1%}")
+decade_counts = (valid_years // 10 * 10).astype(int).value_counts()
+most_represented_decade = (
+    "—"
+    if decade_counts.empty
+    else f"{decade_counts.idxmax()}–{decade_counts.idxmax() + 9}"
+)
+insight_columns[0].metric("Most represented decade", most_represented_decade)
 insight_columns[1].metric("Median play count", f"{music['Play Count'].median():,.0f}")
 top_playlist = playlist_stats["Avg Plays / Song"].idxmax()
 insight_columns[2].metric(
