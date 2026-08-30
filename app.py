@@ -62,9 +62,9 @@ except (FileNotFoundError, ValueError, ImportError) as error:
     st.error(f"The music workbook could not be loaded: {error}")
     st.stop()
 
-st.title("My Music Library")
+st.title("My Music Collection")
 st.markdown(
-    '<p class="quiet">A personal view of Collection · Curation · Listening.</p>',
+    '<p class="quiet">Summary of and highlights from my music collection</p>',
     unsafe_allow_html=True,
 )
 
@@ -87,22 +87,22 @@ year_columns[0].metric("Earliest year", format_year(valid_years.min()))
 year_columns[1].metric("Latest year", format_year(valid_years.max()))
 
 section_intro(
-    "Collection vs Curation",
-    "Collection is everything in the library. Curation is the subset I manually selected "
-    "into one or more playlists while listening; being outside a playlist does not imply dislike. "
-    "Listening is represented separately by Play Count.",
+    "Collection vs Curated Playlists",
+    "I have assigned some songs to curated playlists"
+,
 )
 curated_songs = int(music["Curated"].sum())
 curation_percentage = curated_songs / total_songs if total_songs else 0
 collection_columns = st.columns([1, 1, 1.15])
-collection_columns[0].metric("Songs in collection", f"{total_songs:,}")
+collection_columns[0].metric("Songs in the full collection", f"{total_songs:,}")
 collection_columns[1].metric("Unique curated songs", f"{curated_songs:,}")
 collection_columns[2].metric("Collection curated", f"{curation_percentage:.1%}")
 st.progress(curation_percentage, text=f"{curated_songs:,} of {total_songs:,} songs appear in at least one playlist")
 
 section_intro(
     "Playlist Summary",
-    "These are overlapping, manually curated selections—not genres or mutually exclusive categories.",
+    "These are overlapping, manually curated idiosyncratic playlists — not formal genres or mutually exclusive categories."
+    " Statistics reflect usage since around 2020",
 )
 playlist_stats = playlist_summary(music)
 st.dataframe(
@@ -152,7 +152,7 @@ else:
 
 section_intro(
     "Most Played",
-    "Ten songs that have returned most often in the listening history.",
+    "Top ten songs.",
 )
 top_songs = (
     music.nlargest(10, "Play Count")[["Song", "Artist", "Year", "Genre", "Play Count"]]
@@ -170,7 +170,7 @@ st.dataframe(
 
 section_intro(
     "Genres",
-    "Genres shown here contain more than 100 songs in the full collection. CastOffs is excluded; "
+    "Genres shown here contain more than 100 songs in the full collection. "
     "the qualifying set stays fixed as the view changes.",
 )
 genre_view = st.selectbox("View", VIEW_NAMES, key="genre_view")
@@ -221,7 +221,7 @@ else:
 
     st.subheader("Curation by Genre")
     st.markdown(
-        '<p class="quiet">The share of each qualifying genre selected into at least one playlist. '
+        '<p class="quiet">The share of each genre appearing in at least one playlist. '
         "Songs in multiple playlists count once.</p>",
         unsafe_allow_html=True,
     )
