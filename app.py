@@ -90,16 +90,57 @@ section_intro(
     "Search the collection",
     "Filter by any combination of song title, artist, album, and release year.",
 )
-song_query = st.text_input("Song title", key="search_song").strip()
-artist_query = st.text_input("Artist", key="search_artist").strip()
-album_query = st.text_input("Album", key="search_album").strip()
-year_options = sorted(music["Year"].dropna().unique())
-selected_year = st.selectbox(
-    "Year",
-    options=[None, *year_options],
-    format_func=lambda year: "All years" if year is None else format_year(year),
-    key="search_year",
-)
+search_controls, _ = st.columns([5, 6])
+with search_controls:
+    text_options = {
+        column: sorted(
+            music[column].dropna().astype(str).unique(), key=str.casefold
+        )
+        for column in ("Song", "Artist", "Album")
+    }
+    song_query = (
+        st.selectbox(
+            "Song title",
+            options=text_options["Song"],
+            index=None,
+            placeholder="Type to search song titles",
+            accept_new_options=True,
+            filter_mode="contains",
+            key="search_song",
+        )
+        or ""
+    ).strip()
+    artist_query = (
+        st.selectbox(
+            "Artist",
+            options=text_options["Artist"],
+            index=None,
+            placeholder="Type to search artists",
+            accept_new_options=True,
+            filter_mode="contains",
+            key="search_artist",
+        )
+        or ""
+    ).strip()
+    album_query = (
+        st.selectbox(
+            "Album",
+            options=text_options["Album"],
+            index=None,
+            placeholder="Type to search albums",
+            accept_new_options=True,
+            filter_mode="contains",
+            key="search_album",
+        )
+        or ""
+    ).strip()
+    year_options = sorted(music["Year"].dropna().unique())
+    selected_year = st.selectbox(
+        "Year",
+        options=[None, *year_options],
+        format_func=lambda year: "All years" if year is None else format_year(year),
+        key="search_year",
+    )
 
 search_mask = pd.Series(True, index=music.index)
 for column, query in (
