@@ -18,7 +18,7 @@ from music_data import (
 )
 
 
-WORKBOOK_PATH = Path(__file__).parent / "Songs_Playlists.xlsx"
+WORKBOOK_PATH = Path(__file__).parent / "Songs_Playlists_with_Composer_Classical.xlsx"
 ACCENT = "#8B5E4B"
 NEUTRAL = "#D9D1CB"
 
@@ -88,16 +88,22 @@ year_columns[1].metric("Latest year", format_year(valid_years.max()))
 
 section_intro(
     "Search the collection",
-    "Filter by any combination of song title, artist, album, and release year.",
+    "Search the whole collection or filter by any combination of individual fields.",
 )
 search_controls, _ = st.columns([5, 6])
 with search_controls:
     text_options = {
         column: sorted(
-            music[column].dropna().astype(str).unique(), key=str.casefold
+            values.loc[values.str.strip().ne("")].unique(), key=str.casefold
         )
-        for column in ("Song", "Artist", "Album")
+        for column in ("Song", "Artist", "Composer_Classical", "Album")
+        for values in (music[column].dropna().astype(str),)
     }
+    general_query = st.text_input(
+        "General search",
+        placeholder="Search songs, artists, albums, composers, and genres",
+        key="search_general",
+    ).strip()
     song_query = (
         st.selectbox(
             "Song title",
@@ -122,6 +128,18 @@ with search_controls:
         )
         or ""
     ).strip()
+    classical_composer_query = (
+        st.selectbox(
+            "Composer_Classical",
+            options=text_options["Composer_Classical"],
+            index=None,
+            placeholder="Type to search classical composers",
+            accept_new_options=True,
+            filter_mode="contains",
+            key="search_composer_classical",
+        )
+        or ""
+    ).strip()
     album_query = (
         st.selectbox(
             "Album",
@@ -143,9 +161,25 @@ with search_controls:
     )
 
 search_mask = pd.Series(True, index=music.index)
+if general_query:
+    general_mask = pd.Series(False, index=music.index)
+    for column in (
+        "Song",
+        "Artist",
+        "Album",
+        "Composer",
+        "Composer_Classical",
+        "Genre",
+    ):
+        general_mask |= music[column].str.contains(
+            general_query, case=False, na=False, regex=False
+        )
+    search_mask &= general_mask
+
 for column, query in (
     ("Song", song_query),
     ("Artist", artist_query),
+    ("Composer_Classical", classical_composer_query),
     ("Album", album_query),
 ):
     if query:
@@ -156,7 +190,16 @@ if selected_year is not None:
     search_mask &= music["Year"].eq(selected_year)
 
 search_results = music.loc[
-    search_mask, ["Song", "Artist", "Album", "Year", "Genre", "Play Count"]
+    search_mask,
+    [
+        "Song",
+        "Artist",
+        "Composer_Classical",
+        "Album",
+        "Year",
+        "Genre",
+        "Play Count",
+    ],
 ].reset_index(drop=True)
 st.caption(f"{len(search_results):,} matching songs")
 st.dataframe(
@@ -341,5 +384,5 @@ insight_columns[2].metric(
 )
 
 st.caption(
-    "Source: Songs_Playlists.xlsx · Playlist membership is manually curated · The workbook is read-only"
+    "Source: Songs_Playlists_with_Composer_Classical.xlsx · Playlist membership is manually curated · The workbook is read-only"
 )

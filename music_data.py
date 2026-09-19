@@ -16,7 +16,14 @@ PLAYLIST_COLUMNS = [
     "HitTheSpot",
 ]
 
-TEXT_COLUMNS = ["Song", "Artist", "Album", "Composer", "Genre"]
+TEXT_COLUMNS = [
+    "Song",
+    "Artist",
+    "Album",
+    "Composer",
+    "Composer_Classical",
+    "Genre",
+]
 EXPECTED_COLUMNS = TEXT_COLUMNS + ["Play Count", "Year"] + PLAYLIST_COLUMNS
 VIEW_NAMES = ["Whole Collection", "All Curated Songs", *PLAYLIST_COLUMNS]
 
@@ -27,7 +34,7 @@ def load_music_data(workbook_path: Path | str) -> pd.DataFrame:
     missing_columns = [column for column in EXPECTED_COLUMNS if column not in data.columns]
     if missing_columns:
         raise ValueError(
-            "Songs_Playlists.xlsx is missing required columns: "
+            f"{Path(workbook_path).name} is missing required columns: "
             + ", ".join(missing_columns)
         )
 
