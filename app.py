@@ -87,6 +87,48 @@ year_columns[0].metric("Earliest year", format_year(valid_years.min()))
 year_columns[1].metric("Latest year", format_year(valid_years.max()))
 
 section_intro(
+    "Search the collection",
+    "Filter by any combination of song title, artist, album, and release year.",
+)
+song_query = st.text_input("Song title", key="search_song").strip()
+artist_query = st.text_input("Artist", key="search_artist").strip()
+album_query = st.text_input("Album", key="search_album").strip()
+year_options = sorted(music["Year"].dropna().unique())
+selected_year = st.selectbox(
+    "Year",
+    options=[None, *year_options],
+    format_func=lambda year: "All years" if year is None else format_year(year),
+    key="search_year",
+)
+
+search_mask = pd.Series(True, index=music.index)
+for column, query in (
+    ("Song", song_query),
+    ("Artist", artist_query),
+    ("Album", album_query),
+):
+    if query:
+        search_mask &= music[column].str.contains(
+            query, case=False, na=False, regex=False
+        )
+if selected_year is not None:
+    search_mask &= music["Year"].eq(selected_year)
+
+search_results = music.loc[
+    search_mask, ["Song", "Artist", "Album", "Year", "Genre", "Play Count"]
+].reset_index(drop=True)
+st.caption(f"{len(search_results):,} matching songs")
+st.dataframe(
+    search_results,
+    hide_index=True,
+    width="stretch",
+    column_config={
+        "Year": st.column_config.NumberColumn(format="%d"),
+        "Play Count": st.column_config.NumberColumn(format="%,.0f"),
+    },
+)
+
+section_intro(
     "Collection vs Curated Playlists",
     "I have assigned some songs to curated playlists"
 ,
